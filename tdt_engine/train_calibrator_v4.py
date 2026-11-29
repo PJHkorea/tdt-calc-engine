@@ -92,7 +92,9 @@ def configure_isolated_optimizer(calibrator: TDTNeuralCalibrator):
     if not trainable_params:
         trainable_params = [p for p in calibrator.parameters() if p.requires_grad]
         
-    optimizer = optim.Adam(trainable_params, lr=0.01)
+
+    # 외삽(OOS) 영역에서 신경망 가중치 과팽창을 억제하여 제1원칙 물리 기저를 보호하기 위한 L2 정규화 가드레일(weight_decay) 적용    
+    optimizer = optim.Adam(trainable_params, lr=0.01, weight_decay=1e-3) 
     print(f"🔒 [STAGE 2] 가중치 독립성 제어 및 옵티마이저 도메인 격리 완료. (학습 파라미터: {len(trainable_params)}개 텐서군 결착)")
     return optimizer
 
