@@ -1,50 +1,50 @@
->LLM 에이전트의 환각을 통제하는 아키텍처 템플릿 예제 첫번째 작업
+> LLM 에이전트의 환각을 통제하는 아키텍처 템플릿 예제 첫번째 작업
 
 # tdt-calc-engine
 
 ### AI의 거짓말(환각)을 최소화 하기 위한 물리 법칙과 수학적 울타리(가드레일)를 설계해 AI를 통제하는 방식을 유도해봤습니다.
-저장소의 `DERIVATION_v2.md`와 파이썬 엔진(tdt_engine/) 및 기타 프로토타입은 독립적인 물리 시뮬레이터가 아니라 AI가 화학/소재 설계 과정에서 환각(Hallucination)을 일으키지 못하도록 묶어두는 '외부 도구 실행(Tool-Use) 기반 물리 가드레일 백엔드 이자 `TDT-Style Agent Screening Prompt_v3.md` 기반 빠른 1차 스크리닝을 위한 도구로 봐주시면 되겠습니다.
+저장소의 `DERIVATION_v3.md`와 파이썬 엔진(`tdt_engine/`) 및 기타 프로토타입은 독립적인 물리 시뮬레이터가 아니라 AI가 화학/소재 설계 과정에서 환각(Hallucination)을 일으키지 못하도록 묶어두는 '외부 도구 실행(Tool-Use) 기반 물리 가드레일 백엔드'이자 `TDT-Style Agent Screening Prompt_v3.md` 기반 빠른 1차 스크리닝을 위한 도구로 봐주시면 되겠습니다.
 
 이하 물리 가드레일 백엔드의 구조화 방식 및 전개입니다.
 
-> **현행 기준:** `DERIVATION_v2.md` & `tdt_engine/` V3 하이브리드 파이프라인 (`prototypes/test_v25.py` 기반)
+> **현행 기준:** `DERIVATION_v3.md` & `tdt_engine/` V3/V4 하이브리드 파이프라인 (`solvers_v4.py`, `calibrator_nn_v4.py`, `simulator_v3.py` 기반)
 
 생성형 AI의 환각을 실시간으로 억제하는 초고속 1차 가드레일 혹은 물리 기반 잔차 학습(Residual Physics Learning) 파이프라인으로서 실용적인 가치를 검증하는 테스트용 저장소입니다.
 
-1. 위상학적 부피 비율로의 재정의와 연속 텐서화
-무거운 양자 적분 없이도 고속으로 역전파(Backpropagation)에 태울 수 있는 연산 기반이 필요했습니다. 그걸 위해 불연속적인 원자 질량과 전자껍질 데이터를 그대로 쓰는 대신, 원자핵이라는 중심 고정축이 미시 구면 공간을 쥐어짜서 형성하는 위상학적 부피 비율( $\rho _{C}$ )로 환원하여 재정의했습니다. 이를 통해 1번 수소부터 무거운 할로겐 원소까지 모든 물리량을 $[0, 1]$ 범위의 무차원 연속 텐서로 정규화 및 유도 했습니다.
+1. **위상학적 부피 비율로의 재정의와 연속 텐서화**
+   무거운 양자 적분 없이도 고속으로 역전파(Backpropagation)에 태울 수 있는 연산 기반이 필요했습니다. 그걸 위해 불연속적인 원자 질량과 전자껍질 데이터를 그대로 쓰는 대신, 원자핵이라는 중심 고정축이 미시 구면 공간을 쥐어짜서 형성하는 위상학적 부피 비율 $\rho_{C}$ 로 환원하여 재정의했습니다. 이를 통해 1번 수소부터 무거운 할로겐 원소까지 모든 물리량을 $[0, 1]$ 범위의 무차원 연속 텐서로 정규화 및 유도했습니다.
 
-3. 불연속 조건문(if-else) 제거 및 기저 재구축
-정통 계산화학이나 기존의 경험적 분자역장(Force Field) 방식을 차용하자니 조건문(if-else) 때문에 딥러닝 학습과 AI 가드레일 파이프라인에 결합하기가 매우 난해합니다. 이 병목을 해결하기 위해 주기율표의 불연속적인 규칙과 예외를 tanh와 softplus 같은 매끄러운 S자 곡선으로 녹여내어 기저 조건 자체를 재구축했습니다.
+2. **불연속 조건문(`if-else`) 제거 및 기저 재구축**
+   정통 계산화학이나 기존의 경험적 분자역장(Force Field) 방식을 차용하자니 조건문(`if-else`) 때문에 딥러닝 학습과 AI 가드레일 파이프라인에 결합하기가 매우 난해합니다. 이 병목을 해결하기 위해 주기율표의 불연속적인 규칙과 예외를 `tanh`와 `softplus` 같은 매끄러운 S자 곡선으로 녹여내어 기저 조건 자체를 재구축했습니다.
 
-4. V3부터 `DERIVATION_v2.md` 기준으로 쇼메이커-스티븐슨(Schomaker–Stevenson) 폐형식 보정, UFF-VSEPR 배치 리만 SO(2) 다양체 솔버를 적용했습니다.
+3. **단일 패스 폐형식 기저 및 1–3 비결합 거리(\(R_{AC}\)) 파라미터화 (`solvers_v4.py`)**
+   `DERIVATION_v3.md` 기준으로 쇼메이커-스티븐슨(Schomaker–Stevenson) 폐형식 결합 길이 보정을 적용하고, 기존 800회 반복 각도 최적화의 국소 최솟값 붕괴 문제를 해결하기 위해 유효 입체수 $mathcal{S}\_{\text{eff}}$  기반 기준각을 1–3 비결합 유클리드 거리 $R_{AC,\text{base}}$ 로 투영한 뒤 제2코사인 법칙으로 복원하는 단일 패스 벡터 연산으로 고도화했습니다.
 
-5. 테스트 및 레거시 버전에 있던 하드 게이트를 제거하고 순수 잔차 신경망 목적의 단일 미분 가능 파이프라인으로 통합했습니다. (`calibrator_nn_v3.py`)
+4. **순수 잔차 신경망 및 삼각부등식 로짓-시그모이드 가드레일 (`calibrator_nn_v4.py`)**
+   테스트 및 레거시 버전에 있던 하드 게이트를 전면 제거하고, 10차원 물리 피처 $\mathbf{v}_{AC}$ 기반의 순수 잔차 신경망과 미분 가능한 삼각부등식 경계 투영(Logit-Sigmoid)을 결합해 길이 $\text{\AA}$ 단위로 통일된 단일 미분 파이프라인으로 통합했습니다.
 
+물론 현재 상태 역시 엄밀한 양자역학(DFT/HF)을 완전히 대체하는 단독 물리학 코어(Stand-alone Physics Core)로서는 한계가 분명합니다. 
+`DERIVATION_v3.md` 및 `v4` 리팩토링을 통해 순수 물리 기저에서 `CO2(179.95°)`와 `BF3(120.01°)`의 각도 붕괴를 해결하고 정답지 하드코딩 게이트를 모두 걷어냈지만, 미학습 영역(Out-of-Sample) 신경망 보정 테스트(`STAGE 5`)에서 확인되듯 미학습 다중 불소화 중심(`NF3`, `OF2`)이나 전자결핍 구조(`BF3`)에서는 여전히 외삽 오차가 발생합니다.
+하지만 목표로 했던 초고속 1차 가드레일과 물리 기반 잔차 학습 파이프라인 청사진으로서 유의미함을 입증했다고 봅니다.
 
-물론 현재 상태 역시 엄밀한 양자역학(DFT/HF)을 완전히 대체하는 단독 물리학 코어(Stand-alone Physics Core) 로서는 한계가 분명합니다. 
-V3 리팩토링을 통해 기존 3주기 원소의 직선 발산(`179.94°`)과 정답지 하드코딩 게이트를 모두 걷어냈지만, 미학습 영역(Out-of-Sample) 테스트에서 확인되듯 
-붕소(BF₃) 같은 옥텟 예외 구조나 다중 불소화 중심에서는 여전히 외삽 오차가 발생합니다.
-하지만 목표로 했던 1차 가드레일과 물리 기반 잔차 학습 파이프라인으로서 청사진으로서 유용성이 있다고 보여집니다.
-
-* **수리물리학적 유도 및 v3 청사진:** [`DERIVATION_v2.md`](./DERIVATION_v2.md) (초기 개념 증명 수식은 `legacy/DERIVATION.md`에 보존)
+* **수리물리학적 유도 및 최신 청사진:** [`DERIVATION_v3.md`](./DERIVATION_v3.md) (이전 버전 수식은 `DERIVATION_v2.md` 및 `legacy/DERIVATION.md`에 보존)
 * **엔진 모듈 상세 가이드:** [`tdt_engine/README.md`](./tdt_engine/README.md)
-* **추론 결과 및 검증 아카이브:** `tests/` 디렉토리에는 본 V3 가드레일을 적용해 검증한 분자 스크리닝 결과값이 저장됩니다. (물론 전문 계산화학 툴에 비하면 정밀도는 떨어지겠지만 1차 필터로서 기능하는지를 주로 봐주시면 되겠습니다.)
+* **추론 결과 및 검증 아카이브:** `tests/` 디렉토리에는 본 V3/V4 가드레일을 적용해 검증한 분자 스크리닝 결과값이 저장됩니다. (물론 전문 계산화학 툴에 비하면 정밀도는 떨어지겠지만 1차 필터로서 기능하는지를 주로 봐주시면 되겠습니다.)
 
 ---
 
 ### 🤖 AI 에이전트 사용 가이드 (`v3` 단일 규격 적용)
 
-구버전(`AGENT_PROMPT.md`, `AGENT_PROMPT_v2.md`)은 규칙 충돌 방지를 위해 `legacy/`로 격리되었으며, 현재는 **`AGENT_PROMPT_v3.md`**와 **`TDT-Style Agent Screening Prompt_v3.md`**만 단독으로 로드하여 실제 파이썬 도구 호출과 함께 사용합니다.
+구버전(`AGENT_PROMPT.md`, `AGENT_PROMPT_v2.md`)은 규칙 충돌 방지를 위해 `legacy/`로 격리되었으며, 현재는 **`AGENT_PROMPT_v3.md`**와 **`TDT-Style Agent Screening Prompt_v3.md`**만 단독으로 로드하여 실제 파이썬 도구 호출(`solvers_v4.py`, `calibrator_nn_v4.py`, `simulator_v3.py`)과 함께 사용합니다.
 
 ```python
-# AI Agent Initialization Script (V3 Production)
+# AI Agent Initialization Script (V3/V4 Production)
 def load_agent_core_rules():
     v3_architecture = read_file("AGENT_PROMPT_v3.md")
     v3_screening = read_file("TDT-Style Agent Screening Prompt_v3.md")
     
     system_prompt = f"""
-    You are the TDT Ultimate Engine v3 hybrid materials informatics agent.
+    You are the TDT Ultimate Engine v3/v4 hybrid materials informatics agent.
     [CORE CONSTRAINTS & TRUST REGION PROTOCOL]
     {v3_architecture}
     
