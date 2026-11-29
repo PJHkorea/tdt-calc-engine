@@ -1,3 +1,5 @@
+세션 맥락 주입 및 결과값 (예시)
+
 # 🧬 Pharmaceutical Guardrail Screening Report (v3/v4 Engine)
 > **Compliance:** `DERIVATION_v3.md` | `AGENT_PROMPT_v3.md` | `TDT-Style Agent Screening Prompt_v3.md`  
 > **Target Domain:** `Medicinal Chemistry` (Reversible-Covalent Kinase Inhibitor with Metabolic Shield & Prodrug Masking)
