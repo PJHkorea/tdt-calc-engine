@@ -2,7 +2,7 @@
 
 ## Mathematical Derivation of the Hybrid Differentiable Molecular Geometry Engine (tdt_engine_v3)
 
-This document provides the formal mathematical derivation of the **v2 Hybrid Physics-Informed Differentiable Framework** utilized in **tdt_engine**. The architecture integrates invariant topological phase-transition operators with standardized empirical force-field approximations (Covalent Radii and UFF potentials) inside a strictly smooth, end-to-end differentiable tensor manifold.
+This document provides the formal mathematical derivation of the **v3 Hybrid Physics-Informed Differentiable Framework** utilized in **tdt_engine**. The architecture integrates invariant topological phase-transition operators with standardized empirical force-field approximations (Covalent Radii and UFF potentials) inside a strictly smooth, end-to-end differentiable tensor manifold.
 
 ## 1. Fundamental Arithmetic Invariants and Extended Topological Shell Space
 
@@ -140,7 +140,7 @@ $$
 \bar{\nu}_{\text{LP}}=\frac{\nu_{\text{val}}-\Sigma_{\text{bond}}}{2.0},\qquad \rho_{\text{LP}}=\mathrm{softplus}_{\beta}(\bar{\nu}_{\text{LP}})=\frac{1}{\beta}\ln\left(1+e^{\beta\bar{\nu}_{\text{LP}}}\right)
 $$
 
-Defining the continuous effective Steric Number $\mathcal{S}\_{\text{eff}} = N_{\text{lig}} + \rho_{\text{LP}}$, the smooth VSEPR reference angle $\theta_{\text{VSEPR}}$ transitions continuously across linear ($\pi$), trigonal planar ($2\pi/3$), and tetrahedral ($\theta_{\text{tet}} \approx 109.4712^\circ \times \frac{\pi}{180^\circ}$) regimes with soft transition width $\tau_s = 0.12$:
+Defining the continuous effective Steric Number $\mathcal{S}_{\text{eff}} = N_{\text{lig}} + \rho_{\text{LP}}$, the smooth VSEPR reference angle $\theta_{\text{VSEPR}}$ transitions continuously across linear ($\pi$), trigonal planar ($2\pi/3$), and tetrahedral ($\theta_{\text{tet}} \approx 109.4712^\circ \times \frac{\pi}{180^\circ}$) regimes with soft transition width $\tau_s = 0.12$:
 
 $$
 w_{\text{lin}}=\frac{1}{2}\left[1-\tanh\left(\frac{\mathcal{S}_{\text{eff}}-2.5}{\tau_{s}}\right)\right],\qquad w_{\text{tet}}=\frac{1}{2}\left[1+\tanh\left(\frac{\mathcal{S}_{\text{eff}}-3.5}{\tau_{s}}\right)\right],\qquad w_{\text{trig}}=1.0-w_{\text{lin}}-w_{\text{tet}}
@@ -164,7 +164,7 @@ $$
 R_{AC,\text{base}}=\sqrt{R_{AB}^{2}+R_{BC}^{2}-2R_{AB}R_{BC}\cos(\theta_{\text{base}})+\epsilon}
 $$
 
-This unifies all geometric variables—both bonded ( $R_{AB}, R_{BC}$) and non-bonded ($R_{AC,\text{base}}$)—into a single commensurate spatial metric ($\text{Å}$ ) , ensuring that subsequent neural residual calibration operates on small, well-conditioned linear perturbations ( $\Delta R_{AC} \sim \mathcal{O}(10^{-2}\text{ \AA})$ ).
+This unifies all geometric variables—both bonded ($R_{AB}, R_{BC}$) and non-bonded ($R_{AC,\text{base}}$)—into a single commensurate spatial metric ($\text{Å}$), ensuring that subsequent neural residual calibration operates on small, well-conditioned linear perturbations ($\Delta R_{AC} \sim \mathcal{O}(10^{-2}\text{ \AA})$).
 
 ---
 
@@ -180,14 +180,14 @@ $$
 R_{\min}=\sqrt{(R_{AB}-R_{BC})^{2}+\epsilon_{\text{tri}}},\qquad R_{\max}=R_{AB}+R_{BC},\qquad \Delta R_{\text{span}}=R_{\max}-R_{\min}
 $$
 
-Given the normalized baseline position $u_{\text{base}} \in (0, 1)$ stabilized with $\epsilon_u = 10^{-6}$, the neural distance residual $\mathcal{R}\_{AC}(\mathbf{v}_{\text{ang}})$ (detailed in Section 6) updates the distance smoothly in logit-sigmoid space:
+Given the normalized baseline position $u_{\text{base}} \in (0, 1)$ stabilized with $\epsilon_u = 10^{-6}$, the neural distance residual $\mathcal{R}_{AC}(\mathbf{v}_{AC})$ (detailed in Section 6) updates the distance smoothly in logit-sigmoid space:
 
 $$
 u_{\text{base}}=\mathrm{clamp}\left(\frac{R_{AC,\text{base}}-R_{\min}}{\Delta R_{\text{span}}+\epsilon},\;\epsilon_{u},\;1.0-\epsilon_{u}\right)
 $$
 
 $$
-R_{AC,\text{cal}}=R_{\min}+\Delta R_{\text{span}}\cdot \sigma\left(\mathrm{logit}(u_{\text{base}})+\mathcal{R}_{AC}(\mathbf{v}_{\text{ang}})\right),\qquad \sigma(z)=\frac{1}{1+e^{-z}}
+R_{AC,\text{cal}}=R_{\min}+\Delta R_{\text{span}}\cdot \sigma\left(\mathrm{logit}(u_{\text{base}})+\mathcal{R}_{AC}(\mathbf{v}_{AC})\right),\qquad \sigma(z)=\frac{1}{1+e^{-z}}
 $$
 
 > **Note:** When $\mathcal{R}\_{AC} \to 0$ at initialization, $R_{AC,\text{cal}} \equiv R_{AC,\text{base}}$ identically, while strictly guaranteeing $R_{\min} < R_{AC,\text{cal}} < R_{\max}$ across arbitrary batched tensors without gradient vanishing.
@@ -200,27 +200,28 @@ $$
 x_{i,1}=\frac{R_{AB}^{2}+R_{BC}^{2}-R_{AC,\text{cal}}^{2}}{2R_{AB}R_{BC}+\epsilon},\qquad x_{i,2}=\sqrt{\max(0,\;1.0-x_{i,1}^{2})+\epsilon_{\text{sin}}}
 $$
 
-All $B$ angular states in a molecular batch reside natively on the compact product manifold 
+All $B$ angular states in a molecular batch reside natively on the compact product manifold $\mathcal{M}^B = (\mathbb{S}^1)^B$ via:
 
 $$
-\mathcal{M}^B = (\mathbb{S}^1)^B$ via $\mathbf{x}_i = [x_{i,1},\; x_{i,2}]^{\top} / \Vert \mathbf{x}_i \Vert_2
+\mathbf{x}_i = \frac{[x_{i,1},\; x_{i,2}]^{\top}}{\Vert \mathbf{x}_i \Vert_2}
 $$
 
-, preserving full compatibility with batched Riemannian tangent-space gradients 
+This preserves full compatibility with batched Riemannian tangent-space gradients:
 
 $$
-(\mathbf{I}_2 - \mathbf{x}_i \mathbf{x}_i^{\top})\nabla_{\mathbf{x}_i}\mathcal{L}
-$$ 
+\left(\mathbf{I}_2 - \mathbf{x}_i \mathbf{x}_i^{\top}\right)\nabla_{\mathbf{x}_i}\mathcal{L}
+$$
 
 when downstream 3D coordinate relaxation is invoked.
 
 Finally, the calibrated valence angle $\theta_{i,\text{cal}} \in (0, \pi)$ is recovered without piecewise branching ($\epsilon_{\text{acos}} = 10^{-7}$):
 
+$$
+\theta_{i,\text{cal}} = \arccos\left( \mathrm{clamp}\left(x_{i,1},\; -1.0 + \epsilon_{\text{acos}},\; 1.0 - \epsilon_{\text{acos}}\right) \right)
+$$
+
 
 ---
-
----
-
 ## 6. Pure Residual Neural Calibration Architecture (`calibrator_nn_v3.py`)
 
 With the closed-form 1-3 non-bonded distance baseline ($R_{AC,\text{base}}$) and standardized covalent baseline ($R_{\text{raw}}$) eliminating severe algebraic divergences across all periods, all hardcoded molecular lookup gates ($G_{\text{tetra}}$, $G_{\text{linear}}$, $\theta_{\text{restoration}}$) are strictly prohibited. The calibration module is refactored into a pure, generalizable Residual Physics Learning layer operating purely in Euclidean length space ($\text{Å}$) to capture subtle many-body electronic and steric deviations across arbitrary polyatomic molecules.
@@ -235,7 +236,7 @@ $$
 
 ### 6.2 Physics-Enriched 1-3 Non-Bonded Distance Residual Field ($\mathcal{R}_{AC}$)
 
-To enable the 3-body distance residual network $\mathcal{R}\_{AC}$ to capture subtle electronic repulsion and steric relaxation without angular boundary singularities ($\theta \to 0, \pi$), the input feature vector $\mathbf{v}_{AC} \in \mathbb{R}^{10}$ integrates atomic invariants, equilibrium 1-2 bond lengths, and the closed-form 1-3 baseline distance derived in Sections 2 and 4:
+To enable the 3-body distance residual network $\mathcal{R}_{AC}$ to capture subtle electronic repulsion and steric relaxation without angular boundary singularities ($\theta \to 0, \pi$), the input feature vector $\mathbf{v}\_{AC} \in \mathbb{R}^{10}$ integrates atomic invariants, equilibrium 1-2 bond lengths, and the closed-form 1-3 baseline distance derived in Sections 2 and 4:
 
 $$
 \mathbf{v}_{AC}=\left[\nu_{C},\;\nu_{S,\min},\;\nu_{S,\max},\;\nu_{b1},\;\nu_{b2},\;\rho_{C},\;\rho_{\text{LP}},\;R_{AB},\;R_{BC},\;R_{AC,\text{base}}\right]^{T}
@@ -260,4 +261,3 @@ $$
 $$
 
 Where $\lambda_{AC} \approx 1.0$ and $\lambda_{\text{rad}} \approx 0.5$. The resulting analytical pseudo-force field $\mathbf{F}\_{\text{pseudo}} = -\nabla_{\mathbf{X}} \mathcal{E}_{\text{total, v3}}$ provides an ultra-fast, $C^{\infty}$-smooth physical guardrail signal for downstream molecular generative models and screening pipelines.
-
