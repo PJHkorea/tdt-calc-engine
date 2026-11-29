@@ -140,7 +140,7 @@ $$
 \bar{\nu}_{\text{LP}}=\frac{\nu_{\text{val}}-\Sigma_{\text{bond}}}{2.0},\qquad \rho_{\text{LP}}=\mathrm{softplus}_{\beta}(\bar{\nu}_{\text{LP}})=\frac{1}{\beta}\ln\left(1+e^{\beta\bar{\nu}_{\text{LP}}}\right)
 $$
 
-Defining the continuous effective Steric Number $\mathcal{S}_{\text{eff}} = N_{\text{lig}} + \rho_{\text{LP}}$, the smooth VSEPR reference angle $\theta_{\text{VSEPR}}$ transitions continuously across linear ($\pi$), trigonal planar ($2\pi/3$), and tetrahedral ($\theta_{\text{tet}} \approx 109.4712^\circ \times \frac{\pi}{180^\circ}$) regimes with soft transition width $\tau_s = 0.12$:
+Defining the continuous effective Steric Number $\mathcal{S}\_{\text{eff}} = N_{\text{lig}} + \rho_{\text{LP}}$, the smooth VSEPR reference angle $\theta_{\text{VSEPR}}$ transitions continuously across linear ($\pi$), trigonal planar ($2\pi/3$), and tetrahedral ($\theta_{\text{tet}} \approx 109.4712^\circ \times \frac{\pi}{180^\circ}$) regimes with soft transition width $\tau_s = 0.12$:
 
 $$
 w_{\text{lin}}=\frac{1}{2}\left[1-\tanh\left(\frac{\mathcal{S}_{\text{eff}}-2.5}{\tau_{s}}\right)\right],\qquad w_{\text{tet}}=\frac{1}{2}\left[1+\tanh\left(\frac{\mathcal{S}_{\text{eff}}-3.5}{\tau_{s}}\right)\right],\qquad w_{\text{trig}}=1.0-w_{\text{lin}}-w_{\text{tet}}
@@ -150,7 +150,7 @@ $$
 \theta_{\text{VSEPR}}=w_{\text{lin}}\,\pi +w_{\text{trig}}\left(\frac{2\pi}{3}\right)+w_{\text{tet}}\,\theta_{\text{tet}}
 $$
 
-Incorporating the standardized lone-pair angular compression modulus $\kappa_{\text{LP}} = 2.2^\circ \times \frac{\pi}{180^\circ} \approx 0.038397\text{ rad}$ modulated by the 3-body electronegativity asymmetry $\mathcal{A}_{\text{neg}}$ yields the first-principles target angle $\theta_{\text{base}}$:
+Incorporating the standardized lone-pair angular compression modulus $\kappa\_{\text{LP}} = 2.2^\circ \times \frac{\pi}{180^\circ} \approx 0.038397\text{ rad}$ modulated by the 3-body electronegativity asymmetry $\mathcal{A}\_{\text{neg}}$ yields the first-principles target angle $\theta_{\text{base}}$:
 
 $$
 \mathcal{A}_{\text{neg}}=\frac{\sqrt{\left(\nu_{C}-0.5(\nu_{S1}+\nu_{S2})\right)^{2}+\epsilon}}{\nu_{C}+0.5(\nu_{S1}+\nu_{S2})},\qquad \theta_{\text{base}}=\theta_{\text{VSEPR}}-\kappa_{\text{LP}}\cdot \rho_{\text{LP}}\cdot \left(1.0+\alpha \omega_{1}\mathcal{A}_{\text{neg}}\right)
@@ -164,7 +164,7 @@ $$
 R_{AC,\text{base}}=\sqrt{R_{AB}^{2}+R_{BC}^{2}-2R_{AB}R_{BC}\cos(\theta_{\text{base}})+\epsilon}
 $$
 
-This unifies all geometric variables—both bonded ($R_{AB}, R_{BC}$) and non-bonded ($R_{AC,\text{base}}$)—into a single commensurate spatial metric ($\text{Å}$), ensuring that subsequent neural residual calibration operates on small, well-conditioned linear perturbations ($\Delta R_{AC} \sim \mathcal{O}(10^{-2}\text{ \AA})$).
+This unifies all geometric variables—both bonded ($R_{AB}, R_{BC}$) and non-bonded ($R_{AC,\text{base}}$)—into a single commensurate spatial metric ($\text{Å}$), ensuring that subsequent neural residual calibration operates on small, well-conditioned linear perturbations ( $\Delta R_{AC} \sim \mathcal{O}(10^{-2}\text{ \AA})$ ).
 
 ---
 
@@ -242,7 +242,7 @@ $$
 \mathbf{v}_{AC}=\left[\nu_{C},\;\nu_{S,\min},\;\nu_{S,\max},\;\nu_{b1},\;\nu_{b2},\;\rho_{C},\;\rho_{\text{LP}},\;R_{AB},\;R_{BC},\;R_{AC,\text{base}}\right]^{T}
 $$
 
-Rather than predicting raw angles in logit space, the scalar residual $\mathcal{R}_{AC}(\mathbf{v}_{AC})$ directly modulates the smooth triangle-inequality logit-sigmoid projection defined in Section 5.1:
+Rather than predicting raw angles in logit space, the scalar residual $\mathcal{R}\_{AC}(\mathbf{v}_{AC})$ directly modulates the smooth triangle-inequality logit-sigmoid projection defined in Section 5.1:
 
 $$
 R_{AC,\text{cal}}=R_{\min}+\Delta R_{\text{span}}\cdot \sigma\left(\mathrm{logit}(u_{\text{base}})+\mathcal{R}_{AC}(\mathbf{v}_{AC})\right),\qquad \sigma(z)=\frac{1}{1+e^{-z}}
