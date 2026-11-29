@@ -19,16 +19,25 @@ else:
     }
 
 class MaterialScreeningSimulator:
-    """
-    [V3/V4 Hybrid] TDT 계산 엔진 최상위 오케스트레이터 레이어입니다.
-    Core(v2), Solver(v4), Calibrator(v4)를 의존성 주입(DI) 방식으로 결합하여
-    1-3 비결합 거리 기반 분자 기하 구조 예측 및 양자 화학 계산용 .xyz 스트림을 출력합니다.
-    """
-    def __init__(self, core: "TDTEngineCore", solver: "TDTManifoldSolver", calibration: "AbstractCalibrator"):
+    def __init__(self, core: "TDTEngineCore", solver: "TDTManifoldSolver", 
+                 calibration: "AbstractCalibrator", weights_path: str = None):
         self.core = core
         self.solver = solver
         self.calibration = calibration
+        
+        # 가중치 파일 경로가 주어지고 실제 파일이 존재할 때만 자동 로드
+        if weights_path and os.path.exists(weights_path):
+            import torch
+            device = getattr(self.calibration, "device", "cpu")
+            state_dict = torch.load(weights_path, map_location=device, weights_only=True)
+            self.calibration.load_state_dict(state_dict)
+            self.calibration.eval()
+            print(f"✅ [Calibrator] 학습된 신경망 가중치 로드 완료 -> {weights_path}")
+        else:
+            print("ℹ️ [Calibrator] 가중치 미지정(0-Epoch 항등 보존 모드)으로 가동합니다.")
+            
         print("🚀 [MaterialScreeningSimulator] V3/V4 하이브리드 가속 시뮬레이터 가동 준비 완료.\n")
+
 
     def predict_molecule_geometry(self, center_z: int, side1_z: int, side2_z: int,
                                   nu_b1: float = 1.0, nu_b2: float = 1.0,
