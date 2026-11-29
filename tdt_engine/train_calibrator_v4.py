@@ -98,6 +98,7 @@ def configure_isolated_optimizer(calibrator: TDTNeuralCalibrator):
     print(f"🔒 [STAGE 2] 가중치 독립성 제어 및 옵티마이저 도메인 격리 완료. (학습 파라미터: {len(trainable_params)}개 텐서군 결착)")
     return optimizer
 
+
 def execute_neural_training_loop(calibrator, optimizer, dataset, epochs=500):
     print("🔥 [STAGE 3] 연속 미분 가능 오차장(DERIVATION_v3 Length-Unified) 가속 학습 시퀀스 가동...")
     l_in, l_tar, a_in, a_tar, r_ac_tar = dataset
@@ -144,6 +145,11 @@ def execute_neural_training_loop(calibrator, optimizer, dataset, epochs=500):
             print(f" 📈 Epoch [{epoch:03d}/{epochs}] | Total: {total_loss.item():.6f} (L: {loss_length.item():.6f}, R_AC: {loss_r_ac.item():.6f}, Ang: {loss_angle.item():.6f})")
             
     print("🎉 [STAGE 3] 오차장 최적화 완료. 1-3 비결합 거리 및 각도 잔차 평면 수렴 성공.")
+    
+    # 학습 완료된 V4 잔차 신경망 가중치 저장
+    save_path = "tdt_calibrator_v4.pt"
+    torch.save(calibrator.state_dict(), save_path)
+    print(f"💾 [CHECKPOINT] 학습된 V4 보정기 가중치 저장 완료 -> '{save_path}'")
 
 
 
