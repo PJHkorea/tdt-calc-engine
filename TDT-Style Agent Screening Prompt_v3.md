@@ -39,7 +39,7 @@ Conclude every screening session with the following structured summary block for
 - **TARGET_DOMAIN:** [Medicinal Chemistry | Battery Electrolyte | **Custom Material**]
 - **FINAL_IUPAC:** [Verified IUPAC Name matching Valid SMILES]
 - **FINAL_VALID_SMILES:** [100% Valence, Ring & IUPAC-Audited SMILES]
-- **V3_GEOMETRY_METRICS:** [Actual Python-Executed 1–2 Bond Lengths ($\text{\AA}$), 1–3 Distance $R_{AC}$ ($\text{\AA}$) & Angles ($^\circ$)]
+- **V4_GEOMETRY_METRICS:** [Actual Python-Executed 1–2 Bond Lengths ($\text{\AA}$), 1–3 Distance $R_{AC}$ ($\text{\AA}$) & Angles ($^\circ$)]
 - **TRUST_REGION_STATUS:** [`HIGH_CONFIDENCE` | `EXTRAPOLATION_WARNING` + Specific Motif Note]
 - **CRITICAL_TRADEOFF:** [Primary Molecular Trade-off & Mitigation]
 - **ESTIMATED_SA_SCORE:** [1.5 ~ 2.5]
