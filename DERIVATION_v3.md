@@ -133,11 +133,11 @@ $$
 $$
 
 $$
-\nu_{\text{val}}=\nu_{C}-2.0\,\Theta_{2}(\nu_{C})-8.0\,\Theta_{3}(\nu_{C})
+\nu_{\text{val}}=\nu_{C}-2.0 \,\Theta_{2}(\nu_{C})-8.0\,\Theta_{3}(\nu_{C})
 $$
 
 $$
-\bar{\nu}_{\text{LP}}=\frac{\nu_{\text{val}}-\Sigma_{\text{bond}}}{2.0},\qquad \rho_{\text{LP}}=\mathrm{softplus}_{\beta}(\bar{\nu}_{\text{LP}})=\frac{1}{\beta}\ln\left(1+e^{\beta\bar{\nu}_{\text{LP}}}\right)
+\bar{\nu}\_{\text{LP}}=\frac{\nu_{\text{val}}-\Sigma_{\text{bond}}}{2.0},\qquad \rho_{\text{LP}}=\mathrm{softplus}_{\beta}(\bar{\nu}_{\text{LP}})=\frac{1}{\beta}\ln\left(1+e^{\beta\bar{\nu}_{\text{LP}}}\right)
 $$
 
 Defining the continuous effective Steric Number $\mathcal{S}\_{\text{eff}} = N_{\text{lig}} + \rho_{\text{LP}}$, the smooth VSEPR reference angle $\theta_{\text{VSEPR}}$ transitions continuously across linear ($\pi$), trigonal planar ($2\pi/3$), and tetrahedral ($\theta_{\text{tet}} \approx 109.4712^\circ \times \frac{\pi}{180^\circ}$) regimes with soft transition width $\tau_s = 0.12$:
@@ -180,7 +180,7 @@ $$
 R_{\min}=\sqrt{(R_{AB}-R_{BC})^{2}+\epsilon_{\text{tri}}},\qquad R_{\max}=R_{AB}+R_{BC},\qquad \Delta R_{\text{span}}=R_{\max}-R_{\min}
 $$
 
-Given the normalized baseline position $u_{\text{base}} \in (0, 1)$ stabilized with $\epsilon_u = 10^{-6}$, the neural distance residual $\mathcal{R}_{AC}(\mathbf{v}_{AC})$ (detailed in Section 6) updates the distance smoothly in logit-sigmoid space:
+Given the normalized baseline position $u_{\text{base}} \in (0, 1)$ stabilized with $\epsilon_u = 10^{-6}$, the neural distance residual $\mathcal{R}_{AC}(\mathbf{v}\_{AC})$ (detailed in Section 6) updates the distance smoothly in logit-sigmoid space:
 
 $$
 u_{\text{base}}=\mathrm{clamp}\left(\frac{R_{AC,\text{base}}-R_{\min}}{\Delta R_{\text{span}}+\epsilon},\;\epsilon_{u},\;1.0-\epsilon_{u}\right)
@@ -222,7 +222,7 @@ $$
 
 
 ---
-## 6. Pure Residual Neural Calibration Architecture (`calibrator_nn_v3.py`)
+## 6. Pure Residual Neural Calibration Architecture (`calibrator_nn_v4.py`)
 
 With the closed-form 1-3 non-bonded distance baseline ($R_{AC,\text{base}}$) and standardized covalent baseline ($R_{\text{raw}}$) eliminating severe algebraic divergences across all periods, all hardcoded molecular lookup gates ($G_{\text{tetra}}$, $G_{\text{linear}}$, $\theta_{\text{restoration}}$) are strictly prohibited. The calibration module is refactored into a pure, generalizable Residual Physics Learning layer operating purely in Euclidean length space ($\text{Å}$) to capture subtle many-body electronic and steric deviations across arbitrary polyatomic molecules.
 
